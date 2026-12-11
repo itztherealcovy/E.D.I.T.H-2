@@ -29,12 +29,20 @@ jobs:
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Unzip project
+                - name: Unzip project
         run: |
           ZIP_PATH=$(find . -type f -name 'EDITH-v0.1.zip' -print -quit)
+
+          if [ -z "$ZIP_PATH" ]; then
+            OUTER=$(find . -type f -name 'E.D.I.T.H--main.zip' -print -quit)
+            test -n "$OUTER"
+            unzip -o "$OUTER" -d /tmp/edith-outer
+            ZIP_PATH=$(find /tmp/edith-outer -type f -name 'EDITH-v0.1.zip' -print -quit)
+          fi
+
           test -n "$ZIP_PATH"
           unzip -o "$ZIP_PATH"
+          test -f edith/settings.gradle.kts
 
       - name: Build APK
         working-directory: edith
