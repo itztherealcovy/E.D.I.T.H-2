@@ -3,6 +3,7 @@ name: Build EDITH
 
 on:
   workflow_dispatch:
+  push:
 
 jobs:
   build:
@@ -28,7 +29,10 @@ jobs:
           mkdir -p extracted
           unzip -o E.D.I.T.H--main.zip -d extracted
           ZIP_PATH=$(find extracted -type f -name 'EDITH-v0.1.zip' -print -quit)
-          test -n "$ZIP_PATH"
+          if [ -z "$ZIP_PATH" ]; then
+            echo "EDITH-v0.1.zip not found"
+            exit 1
+          fi
           mkdir -p extracted/project
           unzip -o "$ZIP_PATH" -d extracted/project
 
@@ -51,4 +55,3 @@ jobs:
         with:
           name: EDITH-apk
           path: extracted/project/edith/app/build/outputs/apk/debug/app-debug.apk
-
