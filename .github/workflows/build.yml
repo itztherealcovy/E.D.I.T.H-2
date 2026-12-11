@@ -1,44 +1,32 @@
 
-name: Build EDITH
+name: Extract EDITH
 
 on:
   workflow_dispatch:
-  push:
 
 jobs:
-  build:
+  extract:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Extract EDITH archives
+      - name: Extract main archive
         run: |
           mkdir -p extracted
           unzip -o E.D.I.T.H--main.zip -d extracted
+
+      - name: Find and extract EDITH v0.1
+        run: |
           ZIP_PATH=$(find extracted -type f -name 'EDITH-v0.1.zip' -print -quit)
-          test -n "$ZIP_PATH"
+          if [ -z "$ZIP_PATH" ]; then
+            echo "EDITH-v0.1.zip not found"
+            exit 1
+          fi
+          mkdir -p extracted/project
           unzip -o "$ZIP_PATH" -d extracted/project
 
-      - name: Build APK
-        working-directory: extracted/project/edith
+      - name: Check extracted files
         run: |
-          gradle wrapper --gradle-version 8.7
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: EDITH-apk
-          path: extracted/project/edith/app/build/outputs/apk/debug/app-debug.apk
+          find extracted/project -maxdepth 4 -type f
