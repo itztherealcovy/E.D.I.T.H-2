@@ -1,26 +1,31 @@
+
 name: Build EDITH
+
 on:
   workflow_dispatch:
   push:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
+
       - name: Unzip project
         run: unzip -o EDITH-v0.1.zip
+
       - name: Build debug APK
         working-directory: edith
         run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: EDITH-apk
           path: edith/app/build/outputs/apk/debug/app-debug.apk
