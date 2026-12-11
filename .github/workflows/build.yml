@@ -51,3 +51,4 @@ jobs:
         with:
           name: EDITH-apk
           path: extracted/project/edith/app/build/outputs/apk/debug/app-debug.apk
+
