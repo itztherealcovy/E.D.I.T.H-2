@@ -1,32 +1,51 @@
 
-name: Extract EDITH
+name: Build EDITH
 
 on:
   workflow_dispatch:
 
 jobs:
-  extract:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract main archive
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract archives
         run: |
           mkdir -p extracted
           unzip -o E.D.I.T.H--main.zip -d extracted
-
-      - name: Find and extract EDITH v0.1
-        run: |
           ZIP_PATH=$(find extracted -type f -name 'EDITH-v0.1.zip' -print -quit)
-          if [ -z "$ZIP_PATH" ]; then
-            echo "EDITH-v0.1.zip not found"
-            exit 1
-          fi
+          test -n "$ZIP_PATH"
           mkdir -p extracted/project
           unzip -o "$ZIP_PATH" -d extracted/project
 
-      - name: Check extracted files
+      - name: Replace Speaker.kt
         run: |
-          find extracted/project -maxdepth 4 -type f
+          DEST="extracted/project/edith/app/src/main/java/com/edith/assistant/Speaker.kt"
+          test -f Speaker.kt
+          test -f "$DEST"
+          cp Speaker.kt "$DEST"
+
+      - name: Build APK
+        working-directory: extracted/project/edith
+        run: |
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EDITH-apk
+          path: extracted/project/edith/app/build/outputs/apk/debug/app-debug.apk
