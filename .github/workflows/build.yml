@@ -30,20 +30,24 @@ jobs:
         run: |
           mkdir -p extracted
           unzip -o E.D.I.T.H--main.zip -d extracted
+
           ZIP_PATH=$(find extracted -type f -name 'EDITH-v0.1.zip' -print -quit)
+
           if [ -z "$ZIP_PATH" ]; then
-            echo "EDITH-v0.1.zip not found"
+            echo "ERROR: EDITH-v0.1.zip not found"
             exit 1
           fi
+
           mkdir -p extracted/project
           unzip -o "$ZIP_PATH" -d extracted/project
 
-      - name: Replace Speaker.kt
+      - name: Locate Speaker.kt
         run: |
-          DEST="extracted/project/edith/app/src/main/java/com/edith/assistant/Speaker.kt"
-          test -f Speaker.kt
-          test -f "$DEST"
-          cp Speaker.kt "$DEST"
+          echo "Checking uploaded file:"
+          find . -type f -name 'Speaker.kt' -print
+
+          echo "Checking extracted project:"
+          find extracted -type f -name 'Speaker.kt' -print
 
       - name: Build APK
         working-directory: extracted/project/edith
