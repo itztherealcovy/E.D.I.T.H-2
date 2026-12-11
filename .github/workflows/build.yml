@@ -31,7 +31,10 @@ jobs:
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Unzip project
-        run: unzip -o EDITH-v0.1.zip
+        run: |
+          ZIP_PATH=$(find . -type f -name 'EDITH-v0.1.zip' -print -quit)
+          test -n "$ZIP_PATH"
+          unzip -o "$ZIP_PATH"
 
       - name: Build APK
         working-directory: edith
