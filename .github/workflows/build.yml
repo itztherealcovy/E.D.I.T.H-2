@@ -19,40 +19,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Extract outer ZIP
+      - name: Extract EDITH archives
         run: |
-          test -f E.D.I.T.H--main.zip
-          mkdir -p /tmp/edith-outer
-          unzip -o E.D.I.T.H--main.zip -d /tmp/edith-outer
-
-      - name: Extract inner ZIP
-        run: |
-          ZIP_PATH=$(find /tmp/edith-outer -type f -name 'EDITH-v0.1.zip' -print -quit)
+          mkdir -p extracted
+          unzip -o E.D.I.T.H--main.zip -d extracted
+          ZIP_PATH=$(find extracted -type f -name 'EDITH-v0.1.zip' -print -quit)
           test -n "$ZIP_PATH"
-          unzip -o "$ZIP_PATH" -d .
-
-      - name: Verify project
-        run: |
-          test -f edith/settings.gradle.kts
-          test -f edith/app/build.gradle.kts
+          unzip -o "$ZIP_PATH" -d extracted/project
 
       - name: Build APK
-        working-directory: edith
-        run: gradle assembleDebug --no-daemon
+        working-directory: extracted/project/edith
+        run: |
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: EDITH-apk
-          path: edith/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          path: extracted/project/edith/app/build/outputs/apk/debug/app-debug.apk
